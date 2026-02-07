@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emoji Mood Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Emoji Mood Tracker</h1>
+    
+    <!-- 컨트롤 영역 -->
+    <section class="controls">
+      <!-- 감정 입력 버튼 -->
+      <div class="mood-buttons">
+        <button 
+          class="mood-btn" 
+          data-mood="happy" 
+          aria-label="행복한 기분 추가"
+          title="행복">
+          😊
+        </button>
+        <button 
+          class="mood-btn" 
+          data-mood="neutral" 
+          aria-label="보통 기분 추가"
+          title="보통">
+          😐
+        </button>
+        <button 
+          class="mood-btn" 
+          data-mood="sad" 
+          aria-label="슬픈 기분 추가"
+          title="슬픔">
+          😢
+        </button>
+      </div>
+
+      <!-- 필터 버튼 (선택 기능) -->
+      <div class="filter-buttons">
+        <button 
+          class="filter-btn active" 
+          data-filter="all" 
+          aria-pressed="true">
+          전체
+        </button>
+        <button 
+          class="filter-btn" 
+          data-filter="happy" 
+          aria-pressed="false">
+          😊
+        </button>
+        <button 
+          class="filter-btn" 
+          data-filter="neutral" 
+          aria-pressed="false">
+          😐
+        </button>
+        <button 
+          class="filter-btn" 
+          data-filter="sad" 
+          aria-pressed="false">
+          😢
+        </button>
+      </div>
+
+      <!-- 통계 영역 (선택 기능) -->
+      <div class="stats" aria-live="polite"></div>
+
+      <!-- 리셋 버튼 -->
+      <button class="reset-btn" aria-label="모든 기록 삭제">
+        Reset
+      </button>
+    </section>
+
+    <!-- 기록 리스트 영역 -->
+    <section class="list-container">
+      <h2>최근 기록</h2>
+      
+      <!-- 빈 상태 메시지 -->
+      <div class="empty-state">
+        아직 기록이 없어요! 😊😐😢 버튼을 눌러 시작하세요.
+      </div>
+      
+      <!-- 기록 목록 -->
+      <ul class="mood-list" role="list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
