@@ -4,90 +4,95 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Emoji Mood Tracker</title>
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 40px 16px;
+    }
+    main {
+      background: #fff; border-radius: 16px; padding: 32px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    h1 { font-size: 1.4rem; text-align: center; margin-bottom: 20px; color: #333; }
+    .mood-buttons { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+    .mood-btn {
+      font-size: 2rem; width: 64px; height: 64px; border: none;
+      border-radius: 50%; background: #f1f3f5; cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .mood-btn:hover { transform: scale(1.15); background: #ffe9a8; }
+    .stats {
+      display: flex; justify-content: center; gap: 16px;
+      font-size: 0.95rem; color: #555; margin-bottom: 16px;
+    }
+    ul { list-style: none; max-height: 260px; overflow-y: auto; }
+    li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 1rem;
+    }
+    li time { color: #999; font-size: 0.8rem; }
+    .empty { text-align: center; color: #aaa; padding: 24px 0; }
+    .reset-btn {
+      display: block; margin: 16px auto 0; padding: 8px 20px;
+      border: 1px solid #ddd; border-radius: 8px; background: #fff;
+      color: #888; cursor: pointer;
+    }
+    .reset-btn:hover { background: #fff0f0; color: #d33; border-color: #d33; }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Emoji Mood Tracker</h1>
-    
-    <!-- 컨트롤 영역 -->
-    <section class="controls">
-      <!-- 감정 입력 버튼 -->
-      <div class="mood-buttons">
-        <button 
-          class="mood-btn" 
-          data-mood="happy" 
-          aria-label="행복한 기분 추가"
-          title="행복">
-          😊
-        </button>
-        <button 
-          class="mood-btn" 
-          data-mood="neutral" 
-          aria-label="보통 기분 추가"
-          title="보통">
-          😐
-        </button>
-        <button 
-          class="mood-btn" 
-          data-mood="sad" 
-          aria-label="슬픈 기분 추가"
-          title="슬픔">
-          😢
-        </button>
-      </div>
-
-      <!-- 필터 버튼 (선택 기능) -->
-      <div class="filter-buttons">
-        <button 
-          class="filter-btn active" 
-          data-filter="all" 
-          aria-pressed="true">
-          전체
-        </button>
-        <button 
-          class="filter-btn" 
-          data-filter="happy" 
-          aria-pressed="false">
-          😊
-        </button>
-        <button 
-          class="filter-btn" 
-          data-filter="neutral" 
-          aria-pressed="false">
-          😐
-        </button>
-        <button 
-          class="filter-btn" 
-          data-filter="sad" 
-          aria-pressed="false">
-          😢
-        </button>
-      </div>
-
-      <!-- 통계 영역 (선택 기능) -->
-      <div class="stats" aria-live="polite"></div>
-
-      <!-- 리셋 버튼 -->
-      <button class="reset-btn" aria-label="모든 기록 삭제">
-        Reset
-      </button>
-    </section>
-
-    <!-- 기록 리스트 영역 -->
-    <section class="list-container">
-      <h2>최근 기록</h2>
-      
-      <!-- 빈 상태 메시지 -->
-      <div class="empty-state">
-        아직 기록이 없어요! 😊😐😢 버튼을 눌러 시작하세요.
-      </div>
-      
-      <!-- 기록 목록 -->
-      <ul class="mood-list" role="list"></ul>
-    </section>
+    <h1>오늘의 기분을 기록하세요</h1>
+    <div class="mood-buttons">
+      <button class="mood-btn" data-mood="😊" title="행복">😊</button>
+      <button class="mood-btn" data-mood="😐" title="보통">😐</button>
+      <button class="mood-btn" data-mood="😢" title="슬픔">😢</button>
+    </div>
+    <div class="stats" aria-live="polite"></div>
+    <ul class="mood-list"></ul>
+    <p class="empty">아직 기록이 없어요. 이모지를 눌러 시작하세요!</p>
+    <button class="reset-btn">전체 삭제</button>
   </main>
 
-  <script src="app.js"></script>
+  <script>
+    const list = document.querySelector(".mood-list");
+    const stats = document.querySelector(".stats");
+    const empty = document.querySelector(".empty");
+    let moods = JSON.parse(localStorage.getItem("moods") || "[]");
+
+    function render() {
+      list.innerHTML = "";
+      empty.style.display = moods.length ? "none" : "block";
+      for (const m of [...moods].reverse()) {
+        const li = document.createElement("li");
+        const time = new Date(m.at).toLocaleString("ko-KR");
+        li.innerHTML = `<span>${m.emoji}</span><time>${time}</time>`;
+        list.appendChild(li);
+      }
+      const count = e => moods.filter(m => m.emoji === e).length;
+      stats.textContent = moods.length
+        ? `😊 ${count("😊")} · 😐 ${count("😐")} · 😢 ${count("😢")} (총 ${moods.length}건)`
+        : "";
+      localStorage.setItem("moods", JSON.stringify(moods));
+    }
+
+    document.querySelectorAll(".mood-btn").forEach(btn =>
+      btn.addEventListener("click", () => {
+        moods.push({ emoji: btn.dataset.mood, at: Date.now() });
+        render();
+      })
+    );
+
+    document.querySelector(".reset-btn").addEventListener("click", () => {
+      if (confirm("모든 기록을 삭제할까요?")) { moods = []; render(); }
+    });
+
+    render();
+  </script>
 </body>
 </html>
